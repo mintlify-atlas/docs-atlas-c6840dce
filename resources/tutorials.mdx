@@ -1,0 +1,336 @@
+---
+title: "Trafilatura Tutorials: Corpus Building, NLP, and Web Corpora"
+sidebarTitle: "Tutorials"
+description: "Step-by-step tutorials for using Trafilatura to build text corpora, extract content for NLP pipelines, create word frequency lists, and scrape news feeds."
+---
+
+Trafilatura's tutorials cover practical scenarios from discovering and filtering web content to building corpora, generating word frequency lists, and validating structured XML data. Whether you work on the command-line or in Python, these guides walk you through complete end-to-end workflows.
+
+<Note>
+  A Jupyter notebook covering core concepts interactively is available in the documentation repository: [`Trafilatura_Overview.ipynb`](https://github.com/adbar/trafilatura/blob/master/docs/Trafilatura_Overview.ipynb).
+</Note>
+
+## Tutorial overview
+
+<CardGroup cols={3}>
+  <Card title="Content Discovery & URL Management" icon="magnifying-glass" href="#tutorial-1-gathering-a-custom-web-corpus">
+    Learn how to discover content using sitemaps, RSS/Atom feeds, and web crawling. Filter and manage URL lists with courlan before bulk downloading.
+  </Card>
+  <Card title="Building a Text Corpus" icon="layer-group" href="#tutorial-2-from-links-to-a-text-corpus">
+    Process a list of URLs to extract clean text or XML files at scale. Covers download, extraction, backup strategies, and output formats.
+  </Card>
+  <Card title="Word Frequency Lists & Text Analysis" icon="chart-bar" href="#tutorial-3-word-frequency-lists-and-text-analysis">
+    Go from a list of URLs to a ranked frequency list. Tokenize with SoMaJo, filter stopwords, and compute n-gram statistics using command-line tools.
+  </Card>
+</CardGroup>
+
+---
+
+## Tutorial 1: Gathering a custom web corpus
+
+This tutorial covers how to discover, filter, and download web content systematically — from finding URLs to storing extracted text files.
+
+### Get your system up and running
+
+<Steps>
+  <Step title="Install Trafilatura">
+    See the [installation page](/installation) for full instructions.
+
+    ```bash
+    pip install -U trafilatura
+    ```
+  </Step>
+  <Step title="Understand the command-line interface">
+    All following examples use the [command-line interface](/usage/cli). If you are new to the CLI, review the introduction on that page first.
+  </Step>
+</Steps>
+
+### Content discovery
+
+Web sources used by Trafilatura can consist of previously known or listed pages. Trafilatura supports three methods to discover content within a website:
+
+1. **Sitemaps** — XML files that list all available URLs for a site, intended for search engines
+2. **Web feeds** — Atom and RSS feeds providing recently updated content
+3. **Web crawling** — Hopping from page to page following internal links
+
+<Tip>
+  Sitemaps and feeds are faster and more efficient than crawling. They are machine-readable and give you structured access to a site's content without exhaustive link traversal. Trafilatura also supports multilingual and multinational sitemaps (e.g. `/en/…` and `/de/…`).
+</Tip>
+
+#### Gathering links from the command-line
+
+The `--list` flag outputs discovered URLs without downloading them — useful for inspecting what you will collect before committing to a full download.
+
+```bash
+# Discover links from a sitemap (homepage or direct sitemap URL)
+trafilatura --sitemap "https://www.sitemaps.org/" --list
+
+# Discover links from an RSS or Atom feed
+trafilatura --feed "https://www.dwds.de/" --list
+
+# Discover internal links by crawling
+trafilatura --crawl "https://example.org/" --list
+```
+
+<Note>
+  For Python-based feed and sitemap usage, see the blog post [Using RSS and Atom feeds to collect web pages with Python](https://adrien.barbaresi.eu/blog/using-feeds-text-extraction-python.html).
+</Note>
+
+### Link filtering
+
+Before downloading at scale, it pays to inspect and filter your URL list to remove unwanted or redundant content.
+
+#### Filtering with courlan
+
+The [`courlan`](https://github.com/adbar/courlan) package is installed automatically with Trafilatura. It separates text-rich HTML pages from spam, ads, and non-content URLs:
+
+```bash
+courlan --inputfile raw-linklist.txt --outputfile filtered-linklist.txt
+```
+
+#### Custom filtering with grep
+
+Use `grep` for pattern-based inclusion or exclusion:
+
+```bash
+# Keep only article URLs
+grep "/article/" mylist.txt > filtered-list.txt
+
+# Exclude video pages
+grep -v "/video/" mylist.txt > filtered-list.txt
+```
+
+#### Sorting, deduplication, and sampling
+
+```bash
+# Sort and deduplicate
+sort -u myfile.txt > myfile-sorted.txt
+
+# Randomly shuffle
+sort -R myfile.txt > myfile-random.txt
+shuf myfile.txt > myfile-random.txt
+
+# Draw a random sample of 100 URLs
+shuf myfile.txt | head -100 > myfile-random-sample.txt
+```
+
+<Info>
+  Trafilatura automatically deduplicates and sorts the input list to optimize the download order, so manual sorting is not required.
+</Info>
+
+### Process a list of links
+
+#### Seamless download and extraction
+
+Two main options control batch processing:
+
+- `-i` / `--input-file` — path to a file containing one URL per line
+- `-o` / `--output-dir` — directory to write the extracted files into
+- `--backup-dir` — (optional) keep a copy of the raw downloaded HTML
+
+```bash
+# Extract as plain text
+trafilatura -i list.txt -o txtfiles/
+
+# Extract as XML
+trafilatura --xml -i list.txt -o xmlfiles/
+
+# Extract as XML and keep HTML backups
+trafilatura --xml -i list.txt -o xmlfiles/ --backup-dir htmlfiles/
+```
+
+<Tip>
+  Trafilatura automatically throttles requests to avoid overloading servers, making it the safest default for batch downloads.
+</Tip>
+
+#### Using existing archives
+
+If you already have downloaded HTML files, process them directly:
+
+```bash
+# Download pages separately with wget
+wget --directory-prefix=download/ --wait 5 --input-file=mylist.txt
+
+# Process a directory of archived HTML files
+trafilatura --input-dir download/ --output-dir corpus/ --xmltei --no-comments
+```
+
+---
+
+## Tutorial 2: From links to a text corpus
+
+This tutorial shows how to collect a text corpus and process it using command-line tools. The workflow is identical to Tutorial 1 for the download phase; the focus here is on the extraction output and working with it afterwards.
+
+### Processing links
+
+```bash
+# Output as raw text files
+trafilatura -i list.txt -o txtfiles
+
+# Output as XML files
+trafilatura --xml -i list.txt -o xmlfiles
+```
+
+Only lines in the input file that begin with a valid URL are processed; any other text is silently ignored.
+
+---
+
+## Tutorial 3: Word frequency lists and text analysis
+
+This tutorial shows how to go from a list of URLs all the way to a ranked word frequency list and n-gram statistics.
+
+### Additional requirement: SoMaJo tokenizer
+
+```bash
+pip install -U SoMaJo
+```
+
+[SoMaJo](https://github.com/tsproisl/SoMaJo) is a high-quality tokenizer for German and English text.
+
+### Build frequency lists
+
+<Steps>
+  <Step title="Extract text from URLs">
+    Download and extract text from your link list:
+
+    ```bash
+    trafilatura -i list.txt -o txtfiles
+    ```
+  </Step>
+  <Step title="Concatenate and tokenize">
+    Combine all text files and tokenize them:
+
+    ```bash
+    cat txtfiles/*.txt > txtfiles/all.txt
+    somajo-tokenizer txtfiles/all.txt > tokens.txt
+    ```
+  </Step>
+  <Step title="Sort by frequency">
+    Find the top 10 most frequent tokens:
+
+    ```bash
+    sort tokens.txt | uniq -c | sort -nrk1 | head -10
+    ```
+  </Step>
+  <Step title="Filter and clean tokens">
+    Remove punctuation, empty lines, and normalize to lowercase:
+
+    ```bash
+    < tokens.txt sed -e "s/[[:punct:]]//g" -e "/^$/d" -e "s/.*/\L\0/" > tokens-filtered.txt
+
+    # Display the top 20 most frequent clean tokens
+    < tokens-filtered.txt sort | uniq -c | sort -nrk1 | head -20
+    ```
+  </Step>
+  <Step title="Export to CSV">
+    Save frequency data for further analysis:
+
+    ```bash
+    < tokens.txt sort | uniq -c | sort -nrk1 | sed -e "s|^ *||g" -e "s| |\t|" > txtfiles/frequencies.csv
+    ```
+  </Step>
+</Steps>
+
+### N-gram lists
+
+Bigrams and trigrams reveal how words co-occur in a corpus.
+
+```bash
+# Word bigrams (most frequent pairs)
+< tokens-filtered.txt tr "\n" " " | awk '{for (i=1; i<NF; i++) print $i, $(i+1)}' | sort | uniq -c | sort -nrk1 | head -20
+
+# Word trigrams (most frequent triples)
+< tokens-filtered.txt tr "\n" " " | awk '{for (i=1; i<NF; i++) print $i, $(i+1), $(i+2)}' | sort | uniq -c | sort -nrk1 | head -20
+```
+
+### Working with XML output
+
+If you extracted XML files instead of plain text, SoMaJo can process them directly:
+
+```bash
+# Tokenize an XML file
+somajo-tokenizer --xml xmlfiles/filename.xml
+
+# Remove XML tags after tokenization
+somajo-tokenizer --xml xmlfiles/filename.xml | sed -e "s|</*.*>||g" -e "/^$/d"
+```
+
+### Further reading on text analysis
+
+- [Unix™ for Poets](https://ftyers.github.io/079-osnov-programm/classes/01.html) — count/sort words, compute n-gram statistics, build concordances
+- [Collocations HOWTO (NLTK)](https://www.nltk.org/howto/collocations.html)
+- [Analyzing Documents with TF-IDF (Programming Historian)](https://programminghistorian.org/en/lessons/analyzing-documents-with-tfidf)
+
+---
+
+## Tutorial 4: TEI XML validation
+
+Trafilatura can produce and validate [TEI](https://tei-c.org/)-compliant XML files — an important standard for encoding cultural heritage and linguistic data.
+
+### Producing TEI files
+
+<CodeGroup>
+```python Python
+from trafilatura import fetch_url, extract
+
+downloaded = fetch_url('https://github.blog/2019-03-29-leader-spotlight-erin-spiceland/')
+
+# Extract and validate against the TEI schema
+result = extract(downloaded, output_format='xmltei', tei_validation=True)
+```
+
+```bash CLI
+trafilatura --xmltei --validate --URL "https://github.blog/2019-03-29-leader-spotlight-erin-spiceland/"
+```
+</CodeGroup>
+
+### Validating existing TEI files
+
+```python
+from lxml import etree
+from trafilatura.xml import validate_tei
+
+mytree = etree.parse('document-name.xml')
+
+# Returns True if valid, or an error message describing the first failure
+validate_tei(mytree)
+```
+
+<Note>
+  For a detailed walkthrough, see the blog post: [Validating TEI-XML documents with Python](https://adrien.barbaresi.eu/blog/validating-tei-xml-python.html).
+</Note>
+
+---
+
+## Blog posts
+
+<Accordion title="View all related blog posts">
+
+- [Extracting the main text content from web pages using Python](https://adrien.barbaresi.eu/blog/trafilatura-main-text-content-python.html)
+- [Validating TEI-XML documents with Python](https://adrien.barbaresi.eu/blog/validating-tei-xml-python.html)
+- [Evaluating scraping and text extraction tools for Python](https://adrien.barbaresi.eu/blog/evaluating-text-extraction-python.html)
+- [Filtering links to gather texts on the web](https://adrien.barbaresi.eu/blog/link-filtering-courlan-python.html)
+- [Using sitemaps to crawl websites on the command-line](https://adrien.barbaresi.eu/blog/using-sitemaps-crawl-websites.html)
+- [Using RSS and Atom feeds to collect web pages with Python](https://adrien.barbaresi.eu/blog/using-feeds-text-extraction-python.html)
+- [Web scraping with R: Text and metadata extraction](https://adrien.barbaresi.eu/blog/web-scraping-text-metadata-r.html)
+- [Web scraping with Trafilatura just got faster](https://adrien.barbaresi.eu/blog/web-scraping-trafilatura-faster.html)
+
+</Accordion>
+
+---
+
+## Video tutorials
+
+A YouTube playlist covering web scraping how-tos and tutorials in several languages is available:
+
+[**Web scraping how-tos and tutorials →**](https://www.youtube.com/watch?v=8GkiOM17t0Q&list=PL-pKWbySIRGMgxXQOtGIz1-nbfYLvqrci)
+
+---
+
+## External resources
+
+- **GLAM-Workbench** — cultural heritage and web archives
+  - [Harvesting collections of text from archived web pages](https://github.com/GLAM-Workbench/web-archives/blob/master/getting_text_from_web_pages.ipynb)
+  - [Compare two versions of an archived web page](https://github.com/GLAM-Workbench/web-archives/blob/master/show_diffs.ipynb)
+- [User Ethics & Legal Concerns](https://melaniewalsh.github.io/Intro-Cultural-Analytics/Data-Collection/User-Ethics-Legal-Concerns.html) — Melanie Walsh's introduction to ethical web data collection
+- [Download von Web-Daten](https://www.bubenhofer.com/korpuslinguistik/kurs/index.php?id=eigenes_wwwdownload.html) and [Daten aufbereiten und verwalten](https://www.bubenhofer.com/korpuslinguistik/kurs/index.php?id=eigenes_aufbereitenXML.html) — Tutorials in German by Noah Bubenhofer

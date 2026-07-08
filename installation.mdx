@@ -1,0 +1,123 @@
+---
+title: "Install Trafilatura: pip, extras, and optional dependencies"
+sidebarTitle: "Installation"
+description: "Install Trafilatura with pip in Python 3.10+. Add optional extras for language detection, faster encoding, and improved downloads."
+---
+
+Trafilatura is packaged as a software library available from [PyPI](https://pypi.org/) and runs on Linux, macOS, and Windows. The standard installation takes under a minute and gives you both the Python API and the `trafilatura` CLI command.
+
+## Prerequisites
+
+Trafilatura requires **Python 3.10 or higher**. To check which version is available on your system, run:
+
+```bash
+python3 --version   # "python" also works on some systems
+# Python 3.10.12  ← version 3.10 or higher is fine
+```
+
+If Python is not yet installed, see the [official installation guide](https://docs.python-guide.org/starting/installation/) or the [Django Girls tutorial](https://tutorial.djangogirls.org/en/python_installation/) for a beginner-friendly walkthrough.
+
+## Basic Installation
+
+<CodeGroup>
+```bash pip
+pip install trafilatura
+```
+
+```bash pipenv
+pipenv install trafilatura
+```
+</CodeGroup>
+
+pip downloads Trafilatura and all required dependencies automatically. After installation both `import trafilatura` in Python and the `trafilatura` CLI command are available.
+
+## Upgrading
+
+Trafilatura is under active development. Keep it up to date to benefit from the latest improvements:
+
+```bash
+# Upgrade to the latest stable release
+pip install --upgrade trafilatura
+
+# Install the very latest code from the repository
+pip install --force-reinstall -U git+https://github.com/adbar/trafilatura
+```
+
+## Optional Extras
+
+A handful of third-party packages extend Trafilatura's functionality. You can install all of them at once with the `[all]` extra, or add individual packages as needed:
+
+```bash
+# Install every optional extra
+pip install trafilatura[all]
+
+# Install a single extra package
+pip install faust-cchardet
+```
+
+<Note>
+  Everything works even if not all optional packages are installed. Trafilatura detects which packages are present and automatically uses the best available combination.
+</Note>
+
+| Extra package | What it adds |
+|---|---|
+| `brotli` | Brotli compression support for downloads |
+| `faust-cchardet` | Faster and more accurate encoding detection (especially for Asian encodings) |
+| `htmldate[speed]` | Faster and more precise publication-date extraction |
+| `py3langid` | Language detection on the extracted main text |
+| `pycurl` | Faster HTTP downloads; useful where urllib3 falls short |
+| `urllib3[socks]` | SOCKS proxy support for downloads |
+| `zstandard` | Zstandard compression support for downloads |
+
+## Older Python Versions
+
+If you need to run Trafilatura on a Python version older than 3.10, install a specific older release:
+
+```bash
+pip install trafilatura==<version>
+```
+
+| Python version | Last compatible Trafilatura release |
+|---|---|
+| 3.6 / 3.7 | `1.12.2` |
+| 3.5 | `0.9.3` |
+| 3.4 | `0.8.2` |
+
+## Troubleshooting
+
+### CLI entry point not found
+
+If the library installs successfully but the `trafilatura` command is not recognised in your terminal, the Python user-level `bin` directory may not be on your `PATH`.
+
+**Linux / macOS:**
+
+```bash
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+Add this line to your shell profile (`~/.bashrc`, `~/.zshrc`, etc.) to make it permanent. For more details, see the [official Python documentation on user installations](https://docs.python.org/3/library/site.html#cmdoption-site-user-base).
+
+**Windows:**
+
+Refer to the [Stack Overflow guide on finding pip-installed executables](https://stackoverflow.com/questions/35898734/pip-installs-packages-successfully-but-executables-not-found-from-command-line) for Windows-specific instructions.
+
+### macOS — Homebrew alternative
+
+<Tip>
+  Installation on macOS is generally easier with [Homebrew](https://formulae.brew.sh/formula/trafilatura):
+
+  ```bash
+  brew install trafilatura
+  ```
+</Tip>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Extract your first web page with Python or the CLI in under five minutes.
+  </Card>
+  <Card title="Introduction" icon="book-open" href="/introduction">
+    Learn what Trafilatura can do and how it fits into the broader ecosystem.
+  </Card>
+</CardGroup>

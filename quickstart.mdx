@@ -1,47 +1,172 @@
 ---
-title: "Quickstart"
-description: "Begin with a guide on the fastest path to a successful outcome"
+title: "Get Started with Trafilatura in 5 Minutes"
+sidebarTitle: "Quickstart"
+description: "Learn how to fetch a URL and extract clean text, metadata, and structured output with Trafilatura using Python or the command line."
 ---
 
-Describe how someone begins using your product. What is the first thing they need to do? Are there any prerequisites?
-
-A quickstart should take someone from zero to using your product. They'll get a quick win and a sense of what they can accomplish.
-
-## Prerequisites
-
-Before you begin, you must have:
-
-- Requirement one (for example, Node.js 18+, a free account, an API key)
-- Requirement two (for example, a compatible device, a compatible browser, a compatible operating system)
-
-## Get started
+Trafilatura simplifies the process of turning raw HTML into structured, meaningful data. This guide walks you through the core workflow — from installation to your first extraction — using both the Python API and the command-line interface.
 
 <Steps>
-  <Step title="Install">
-    Describe how to install your product or sign up.
 
-    ```bash
-    npm install your-package
-    ```
-  </Step>
-  <Step title="Configure">
-    Describe any setup or configuration needed before first use.
+<Step title="Install Trafilatura">
 
-    ```bash
-    your-cli init
-    ```
-  </Step>
-  <Step title="Run it">
-    Show the first thing a user does to see it working.
+Install Trafilatura from PyPI using pip:
 
-    ```bash
-    your-cli start
-    ```
-  </Step>
+```bash
+pip install trafilatura
+```
+
+Verify the installation:
+
+```bash
+trafilatura --version
+```
+
+For full installation options, optional extras, and troubleshooting, see the [Installation guide](/installation).
+
+</Step>
+
+<Step title="Fetch and extract text with Python">
+
+The two core functions are `fetch_url()` to download a page and `extract()` to pull out the main content. The only required argument to `extract()` is the downloaded HTML — everything else is optional.
+
+```python
+from trafilatura import fetch_url, extract
+
+# Download the HTML of a web page
+downloaded = fetch_url("https://github.blog/2019-03-29-leader-spotlight-erin-spiceland/")
+
+# Extract the main text (plain text by default)
+result = extract(downloaded)
+print(result)
+```
+
+`extract()` strips boilerplate — navigation menus, ads, headers, footers — and returns only the article body and, by default, any reader comments.
+
+</Step>
+
+<Step title="Customise the output format">
+
+Trafilatura supports several output formats and lets you include or exclude specific content elements:
+
+```python
+from trafilatura import fetch_url, extract
+
+downloaded = fetch_url("https://github.blog/2019-03-29-leader-spotlight-erin-spiceland/")
+
+# Preserve document structure as XML
+result_xml = extract(downloaded, output_format="xml")
+
+# JSON output with metadata, without comments
+result_json = extract(
+    downloaded,
+    output_format="json",
+    with_metadata=True,
+    include_comments=False,
+)
+
+# Markdown with metadata
+result_md = extract(downloaded, output_format="markdown", with_metadata=True)
+
+print(result_json)
+```
+
+Available output formats are `txt` (default), `markdown`, `csv`, `json`, `html`, `xml`, and `xmltei`.
+
+</Step>
+
+<Step title="Run from the command line">
+
+Trafilatura ships with a `trafilatura` CLI command. Pass a URL with the `-u` / `--URL` flag:
+
+```bash
+# Extract main text from a URL (plain text output)
+trafilatura -u "https://github.blog/2019-03-29-leader-spotlight-erin-spiceland/"
+```
+
+You can also pipe an existing HTML file directly:
+
+```bash
+# Pipe a local HTML file
+cat myfile.html | trafilatura
+
+# Equivalent shorthand
+< myfile.html trafilatura
+```
+
+CLI flags mirror the Python API options and can be combined freely:
+
+```bash
+# Output JSON and skip tables
+< myfile.html trafilatura --json --no-tables
+```
+
+Display the full list of available options:
+
+```bash
+trafilatura -h
+```
+
+</Step>
+
 </Steps>
 
-<Tip>
-  Give people a way to get help. This could be a link to a support page, a chat with a customer support agent, or a forum for your product.
+## Fast Mode
 
-  Example: Need help? Reach out to us at [support@yourcompany.com](mailto:support@yourcompany.com).
+By default, Trafilatura uses multiple extraction algorithms as fallbacks to maximise recall. If speed is a priority and you are comfortable with a potential minor drop in coverage, enable fast mode to skip the fallback algorithms:
+
+```python
+from trafilatura import fetch_url, extract
+
+downloaded = fetch_url("https://github.blog/2019-03-29-leader-spotlight-erin-spiceland/")
+
+# Faster extraction without fallback algorithms
+result = extract(downloaded, fast=True)
+print(result)
+```
+
+## Extract All Text with `html2txt`
+
+If you need all visible text on a page — rather than just the main content block — use `html2txt`. This is similar to tools like `html2text` but operates on an already-downloaded HTML string:
+
+```python
+from trafilatura import fetch_url, html2txt
+
+downloaded = fetch_url("https://github.blog/2019-03-29-leader-spotlight-erin-spiceland/")
+
+# Returns all visible text, including navigation and footers
+all_text = html2txt(downloaded)
+print(all_text)
+```
+
+## Extract Metadata Only
+
+Use `extract_metadata()` to retrieve structured metadata (title, author, date, site name, etc.) without the full body text:
+
+```python
+from trafilatura import fetch_url, extract_metadata
+
+downloaded = fetch_url("https://github.blog/2019-03-29-leader-spotlight-erin-spiceland/")
+
+metadata = extract_metadata(downloaded)
+print(metadata)
+```
+
+## Bare Extraction (Low-Level)
+
+`bare_extraction()` returns a Python dictionary directly, without serialisation to a string format. This is the most efficient option when you are processing results programmatically:
+
+```python
+from trafilatura import fetch_url, bare_extraction
+
+downloaded = fetch_url("https://github.blog/2019-03-29-leader-spotlight-erin-spiceland/")
+
+# Returns a dict with text, metadata, and structural information
+data = bare_extraction(downloaded)
+print(data["title"])
+print(data["text"])
+```
+
+<Tip>
+  Explore Trafilatura's full feature set interactively in the official [Trafilatura Overview Python Notebook](https://github.com/adbar/trafilatura/blob/master/docs/Trafilatura_Overview.ipynb). For a complete list of `extract()` parameters and advanced usage, see the [Usage documentation](https://trafilatura.readthedocs.io/en/latest/usage.html) and [Tutorials](https://trafilatura.readthedocs.io/en/latest/tutorials.html).
 </Tip>

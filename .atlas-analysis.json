@@ -1,0 +1,125 @@
+{
+  "projectType": "sdk-library",
+  "projectName": "Trafilatura",
+  "projectDescription": "A Python package and command-line tool for web crawling, scraping, and extraction of main text, metadata, and comments from HTML pages, with output in multiple formats including TXT, CSV, JSON, HTML, Markdown, and XML/TEI.",
+  "theme": "palm",
+  "primaryColor": "#346b1c",
+  "lightColor": "#9cb38c",
+  "darkColor": "#e9f1e5",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Usage",
+            "pages": [
+              "usage/python",
+              "usage/cli",
+              "usage/output-formats"
+            ]
+          },
+          {
+            "group": "Web Discovery",
+            "pages": [
+              "discovery/downloads",
+              "discovery/feeds-sitemaps",
+              "discovery/crawling"
+            ]
+          },
+          {
+            "group": "Advanced",
+            "pages": [
+              "advanced/settings",
+              "advanced/metadata",
+              "advanced/deduplication"
+            ]
+          },
+          {
+            "group": "Resources",
+            "pages": [
+              "resources/tutorials",
+              "resources/evaluation",
+              "resources/troubleshooting"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Core Functions",
+            "pages": [
+              "api/extraction",
+              "api/downloads",
+              "api/discovery"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "api/settings-class",
+              "api/utilities"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Main text extraction with precision/recall tuning from arbitrary HTML pages",
+    "Metadata extraction: title, author, date, site name, categories, tags",
+    "Multiple output formats: TXT, CSV, JSON, HTML, Markdown, XML, XML-TEI",
+    "Web feed discovery and parsing (Atom, RSS, JSON feeds)",
+    "XML sitemap crawling and URL discovery",
+    "Focused web crawler with politeness rules and deduplication",
+    "Parallel download processing with configurable threading",
+    "Language detection and filtering (via py3langid)",
+    "Internet Archive fallback for failed downloads",
+    "Deduplication at both segment and document level",
+    "Configurable via settings.cfg file or Extractor class",
+    "CLI tool with full feature parity to the Python API"
+  ],
+  "publicApiSurface": [
+    "extract()",
+    "bare_extraction()",
+    "extract_with_metadata()",
+    "extract_metadata()",
+    "baseline()",
+    "html2txt()",
+    "fetch_url()",
+    "fetch_response()",
+    "load_html()",
+    "feeds.find_feed_urls()",
+    "sitemaps.sitemap_search()",
+    "spider.focused_crawler()",
+    "spider.is_still_navigation()",
+    "deduplication.duplicate_test()",
+    "deduplication.content_fingerprint()",
+    "readability_lxml.is_probably_readerable()",
+    "xml.validate_tei()",
+    "xml.xmltotxt()",
+    "utils.decode_file()",
+    "utils.sanitize()",
+    "utils.trim()",
+    "settings.use_config()",
+    "settings.Extractor",
+    "meta.reset_caches()",
+    "trafilatura CLI: -u/--URL, -i/--input-file, --input-dir, -o/--output-dir",
+    "trafilatura CLI: --feed, --sitemap, --crawl, --explore, --probe",
+    "trafilatura CLI: --xml, --xmltei, --json, --csv, --html, --markdown",
+    "trafilatura CLI: --with-metadata, --only-with-metadata, --deduplicate",
+    "trafilatura CLI: --precision, --recall, --fast",
+    "trafilatura CLI: --formatting, --links, --images, --no-comments, --no-tables",
+    "trafilatura CLI: --target-language, --config-file, --blacklist, --parallel"
+  ]
+}

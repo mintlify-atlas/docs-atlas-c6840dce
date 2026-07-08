@@ -1,0 +1,504 @@
+---
+title: "Output Formats: TXT, JSON, XML, CSV, Markdown, HTML, TEI"
+sidebarTitle: "Output Formats"
+description: "Trafilatura outputs extracted text and metadata as plain text, JSON, CSV, HTML, Markdown, XML, or TEI-XML. Learn how to select and use each format."
+---
+
+Trafilatura supports seven output formats that cover a range of use cases — from simple plain-text pipelines to structured archival formats. The default is plain text (`"txt"`). Select a format via the `output_format` parameter in Python or via a flag on the CLI.
+
+<CardGroup cols={3}>
+  <Card title="TXT" icon="file-lines">
+    Plain text. Default format. Optionally adds a YAML metadata header.
+  </Card>
+  <Card title="Markdown" icon="hashtag">
+    Plain text with inline formatting (bold, italic, headings). Available from version 1.9.
+  </Card>
+  <Card title="JSON" icon="brackets-curly">
+    Machine-readable JSON object. Includes all metadata fields when requested.
+  </Card>
+  <Card title="CSV" icon="table">
+    Tab-separated values. Fixed column order including URL, title, date, and body text.
+  </Card>
+  <Card title="HTML" icon="code">
+    Cleaned, minimal HTML. Available from version 1.11.
+  </Card>
+  <Card title="XML" icon="file-code">
+    Structured XML preserving document hierarchy, formatting, and links.
+  </Card>
+  <Card title="XML-TEI" icon="scroll">
+    TEI-compliant XML following the Text Encoding Initiative guidelines. Ideal for archival.
+  </Card>
+</CardGroup>
+
+---
+
+## TXT (Plain Text)
+
+The default output format. Extracts and returns the main text content as a clean, readable string. Comments are appended below the main text when present.
+
+**What it includes:** Main body text, optionally comments, and optionally a YAML front-matter metadata header (when `with_metadata=True`).
+
+**Example output:**
+
+```text
+This is the opening paragraph of the article.
+
+Another paragraph follows here with additional detail.
+```
+
+With `with_metadata=True`:
+
+```text
+---
+title: Example Article
+author: Jane Doe
+url: https://www.example.org/article
+date: 2024-02-01
+---
+This is the opening paragraph of the article.
+```
+
+<Tabs>
+  <Tab title="Python">
+    ```python
+    from trafilatura import extract, fetch_url
+
+    downloaded = fetch_url("https://www.example.org/article")
+
+    # plain text (default)
+    result = extract(downloaded)
+
+    # plain text with YAML metadata header
+    result = extract(downloaded, with_metadata=True)
+
+    # explicit format
+    result = extract(downloaded, output_format="txt")
+    ```
+  </Tab>
+  <Tab title="CLI">
+    ```bash
+    # plain text is the default output
+    trafilatura -u "https://www.example.org/article"
+
+    # with metadata included
+    trafilatura -u "https://www.example.org/article" --with-metadata
+    ```
+  </Tab>
+</Tabs>
+
+<Note>
+Adding `include_formatting=True` or `include_links=True` to a TXT extraction automatically switches the output to Markdown format to accommodate the extra structural elements.
+</Note>
+
+---
+
+## Markdown
+
+Returns plain text with inline formatting preserved. Headings, bold, italic, and links are rendered as Markdown syntax. Available from version **1.9** onwards. Selecting Markdown automatically enables formatting — you do not need to pass `include_formatting=True` separately.
+
+**What it includes:** Main body text with Markdown-rendered formatting, headings, and (optionally) links.
+
+**Example output:**
+
+```markdown
+## Article Heading
+
+This paragraph has **bold** and *italic* text.
+
+Another paragraph with a [link](https://www.example.org).
+```
+
+With `with_metadata=True`, a YAML front-matter block is prepended (same as TXT format).
+
+<Tabs>
+  <Tab title="Python">
+    ```python
+    from trafilatura import extract, fetch_url
+
+    downloaded = fetch_url("https://www.example.org/article")
+
+    # markdown output (formatting automatically enabled)
+    result = extract(downloaded, output_format="markdown")
+
+    # markdown with links
+    result = extract(downloaded, output_format="markdown", include_links=True)
+
+    # markdown with metadata header
+    result = extract(downloaded, output_format="markdown", with_metadata=True)
+    ```
+  </Tab>
+  <Tab title="CLI">
+    ```bash
+    # markdown output
+    trafilatura -u "https://www.example.org/article" --markdown
+
+    # markdown with links included
+    trafilatura -u "https://www.example.org/article" --markdown --links
+
+    # explicit format flag
+    trafilatura -u "https://www.example.org/article" --output-format markdown
+    ```
+  </Tab>
+</Tabs>
+
+<Tip>
+TXT or CSV output combined with `--formatting` or `--links` also triggers Markdown output automatically — no need to switch format manually.
+</Tip>
+
+---
+
+## JSON
+
+Returns a JSON object. Without metadata, contains only `"text"` and `"comments"` fields. With `with_metadata=True`, all available metadata fields are included.
+
+**What it includes:** Text body, comments, and (optionally) `source`, `source-hostname`, `title`, `author`, `date`, `excerpt`, `categories`, `tags`, `fingerprint`, `language`, `image`, `pagetype`, and more.
+
+**Example output (without metadata):**
+
+```json
+{
+  "text": "This is the main article text.",
+  "comments": ""
+}
+```
+
+**Example output (with metadata):**
+
+```json
+{
+  "title": "Example Article",
+  "author": "Jane Doe",
+  "url": null,
+  "hostname": null,
+  "description": "A short description.",
+  "sitename": "Example Site",
+  "date": "2024-02-01",
+  "categories": "",
+  "tags": "",
+  "fingerprint": "abc123",
+  "id": null,
+  "license": null,
+  "body": null,
+  "comments": "",
+  "commentsbody": null,
+  "raw_text": null,
+  "text": "This is the main article text.",
+  "language": null,
+  "image": null,
+  "pagetype": null,
+  "filedate": null,
+  "source": "https://www.example.org/article",
+  "source-hostname": "Example Site",
+  "excerpt": "A short description."
+}
+```
+
+<Tabs>
+  <Tab title="Python">
+    ```python
+    from trafilatura import extract, fetch_url
+
+    downloaded = fetch_url("https://www.example.org/article")
+
+    # JSON, text and comments only
+    result = extract(downloaded, output_format="json")
+
+    # JSON with all metadata fields
+    result = extract(downloaded, output_format="json", with_metadata=True)
+    ```
+  </Tab>
+  <Tab title="CLI">
+    ```bash
+    # JSON output
+    trafilatura -u "https://www.example.org/article" --json
+
+    # JSON with metadata
+    trafilatura -u "https://www.example.org/article" --json --with-metadata
+
+    # explicit format flag
+    trafilatura -u "https://www.example.org/article" --output-format json
+    ```
+  </Tab>
+</Tabs>
+
+<Note>
+The `include_formatting` parameter has no effect on JSON output. Formatting markup is not included in the `"text"` field.
+</Note>
+
+---
+
+## CSV
+
+Returns a tab-separated values (TSV) string with a fixed column order. All fields are present in every row; missing values are replaced with the string `null`.
+
+**Column order:** `url`, `id`, `fingerprint`, `hostname`, `title`, `image`, `date`, `text`, `comments`, `license`, `pagetype`
+
+**Example output:**
+
+```
+https://www.example.org/article	null	abc123	example.org	Example Article	null	2024-02-01	This is the main article text.	null	null	article
+```
+
+<Tabs>
+  <Tab title="Python">
+    ```python
+    from trafilatura import extract, fetch_url
+
+    downloaded = fetch_url("https://www.example.org/article")
+
+    # CSV output
+    result = extract(downloaded, output_format="csv")
+
+    # CSV without comments column
+    result = extract(downloaded, output_format="csv", include_comments=False)
+    ```
+  </Tab>
+  <Tab title="CLI">
+    ```bash
+    # CSV output
+    trafilatura -u "https://www.example.org/article" --csv
+
+    # batch CSV to a directory
+    trafilatura -i links.txt -o output/ --csv
+
+    # explicit format flag
+    trafilatura -u "https://www.example.org/article" --output-format csv
+    ```
+  </Tab>
+</Tabs>
+
+<Note>
+As with TXT, combining CSV output with `--formatting` or `--links` triggers Markdown output rather than plain CSV. To preserve the tabular structure, avoid those flags when using CSV format.
+</Note>
+
+---
+
+## HTML
+
+Returns a cleaned, minimal HTML document containing the extracted main content. Metadata fields are emitted as `<meta>` tags inside a `<head>` element when `with_metadata=True`. Available from version **1.11** onwards.
+
+**What it includes:** Main body as semantic HTML, optionally with a `<head>` block containing metadata `<meta>` tags.
+
+**Example output:**
+
+```html
+<html>
+<body>
+<p>This is the main article text.</p>
+<p>A second paragraph with more content.</p>
+</body>
+</html>
+```
+
+With `with_metadata=True`:
+
+```html
+<html>
+<head>
+  <meta name="title" content="Example Article"/>
+  <meta name="author" content="Jane Doe"/>
+  <meta name="date" content="2024-02-01"/>
+</head>
+<body>
+<p>This is the main article text.</p>
+</body>
+</html>
+```
+
+<Tabs>
+  <Tab title="Python">
+    ```python
+    from trafilatura import extract, fetch_url
+
+    downloaded = fetch_url("https://www.example.org/article")
+
+    # HTML output
+    result = extract(downloaded, output_format="html")
+
+    # HTML with metadata in <head>
+    result = extract(downloaded, output_format="html", with_metadata=True)
+    ```
+  </Tab>
+  <Tab title="CLI">
+    ```bash
+    # HTML output (v1.11+)
+    trafilatura -u "https://www.example.org/article" --html
+
+    # HTML with metadata
+    trafilatura -u "https://www.example.org/article" --html --with-metadata
+
+    # explicit format flag
+    trafilatura -u "https://www.example.org/article" --output-format html
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## XML
+
+Returns a structured XML document preserving heading hierarchy, paragraph divisions, formatting elements, links, and comments. Metadata is stored as attributes on the root `<doc>` element.
+
+**What it includes:** `<doc>` root with metadata attributes, `<main>` element containing the body, `<comments>` element, and all preserved structural tags (`<p>`, `<head>`, `<list>`, `<quote>`, `<code>`, etc.).
+
+**Example output:**
+
+```xml
+<doc sitename="example.org" title="Example Article" author="Jane Doe"
+     url="https://www.example.org/article" date="2024-02-01" fingerprint="abc123">
+  <main>
+    <p>This is the main article text.</p>
+    <p>A second paragraph with <hi rend="#b">bold text</hi>.</p>
+    <list>
+      <item>First item</item>
+      <item>Second item</item>
+    </list>
+  </main>
+  <comments/>
+</doc>
+```
+
+<Tabs>
+  <Tab title="Python">
+    ```python
+    from trafilatura import extract, fetch_url
+
+    downloaded = fetch_url("https://www.example.org/article")
+    url = "https://www.example.org/article"
+
+    # basic XML output
+    result = extract(downloaded, output_format="xml")
+
+    # XML with formatting preserved
+    result = extract(downloaded, output_format="xml", include_formatting=True)
+
+    # XML with links (relative URLs converted to absolute)
+    result = extract(downloaded, output_format="xml", include_links=True, url=url)
+
+    # XML with metadata attributes populated
+    result = extract(downloaded, output_format="xml", with_metadata=True, url=url)
+    ```
+  </Tab>
+  <Tab title="CLI">
+    ```bash
+    # XML output
+    trafilatura -u "https://www.example.org/article" --xml
+
+    # XML with formatting
+    trafilatura -u "https://www.example.org/article" --xml --formatting
+
+    # XML with links
+    trafilatura -u "https://www.example.org/article" --xml --links
+
+    # XML with metadata and backup of source HTML
+    trafilatura --input-file links.txt --output-dir xmlfiles/ \
+      --backup-dir html-sources/ --xml --with-metadata
+
+    # explicit format flag
+    trafilatura -u "https://www.example.org/article" --output-format xml
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## XML-TEI (Text Encoding Initiative)
+
+Returns a fully conformant TEI-XML document. Follows the guidelines of the [Text Encoding Initiative](https://tei-c.org/) and is suitable for archival, scholarly corpora, and digital humanities workflows. The output wraps extracted content in a standard `<TEI>` document tree with a `<teiHeader>` and a `<text>` body.
+
+**What it includes:** Full TEI document with `<teiHeader>` (metadata), `<text><body><div type="entry">` (main content), and `<div type="comments">` (comment section).
+
+**Example output:**
+
+```xml
+<TEI xmlns="http://www.tei-c.org/ns/1.0">
+  <teiHeader>
+    <fileDesc>
+      <titleStmt>
+        <title>Example Article</title>
+        <author>Jane Doe</author>
+      </titleStmt>
+      <publicationStmt>
+        <publisher>Example Site</publisher>
+        <date>2024-02-01</date>
+      </publicationStmt>
+      <sourceDesc>
+        <bibl>
+          <ref target="https://www.example.org/article"/>
+        </bibl>
+      </sourceDesc>
+    </fileDesc>
+  </teiHeader>
+  <text>
+    <body>
+      <div type="entry">
+        <p>This is the main article text.</p>
+      </div>
+      <div type="comments"/>
+    </body>
+  </text>
+</TEI>
+```
+
+### TEI Validation
+
+Validate the output against the TEI standard using `--validate-tei` on the CLI or `tei_validation=True` in Python (via the `xml.validate_tei()` function).
+
+<Tabs>
+  <Tab title="Python">
+    ```python
+    from trafilatura import extract, fetch_url
+    from trafilatura.xml import validate_tei
+    from lxml.etree import fromstring
+
+    downloaded = fetch_url("https://www.example.org/article")
+    url = "https://www.example.org/article"
+
+    # TEI output
+    result = extract(downloaded, output_format="xmltei", url=url)
+
+    # TEI output with inline validation (logs result at DEBUG level)
+    result = extract(downloaded, output_format="xmltei", tei_validation=True, url=url)
+
+    # validate a TEI string manually
+    tree = fromstring(result.encode())
+    is_valid = validate_tei(tree)
+    print(is_valid)  # True or False
+    ```
+  </Tab>
+  <Tab title="CLI">
+    ```bash
+    # TEI output
+    trafilatura -u "https://www.example.org/article" --xmltei
+
+    # TEI output with validation
+    trafilatura -u "https://www.example.org/article" --xmltei --validate-tei
+
+    # batch TEI with validation
+    trafilatura -i links.txt -o tei-corpus/ --xmltei --validate-tei
+
+    # explicit format flag
+    trafilatura -u "https://www.example.org/article" --output-format xmltei
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Format Compatibility Notes
+
+<Note>
+**TXT/CSV + formatting or links → Markdown**: Combining `"txt"` or `"csv"` output with `include_formatting=True` or `include_links=True` automatically switches the output to Markdown format to accommodate the structural markup.
+</Note>
+
+<Note>
+**Metadata in TXT/Markdown**: When `with_metadata=True` is used with `"txt"` or `"markdown"` output, a YAML front-matter block is prepended to the document. Fields included are: `title`, `author`, `url`, `hostname`, `description`, `sitename`, `date`, `categories`, `tags`, `fingerprint`, `id`, and `license`.
+</Note>
+
+<Note>
+**`include_formatting` is ignored for JSON**: The JSON `"text"` field always contains plain text. Formatting markup is not included regardless of the `include_formatting` setting.
+</Note>
+
+<Note>
+**Images and links need XML formats**: Image and link targets are only fully preserved in XML, XML-TEI, or HTML output. They may not be visible in TXT, Markdown, or CSV output.
+</Note>
