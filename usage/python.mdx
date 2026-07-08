@@ -1,7 +1,7 @@
 ---
 title: "Extract Web Text with Python: Trafilatura API Guide"
 sidebarTitle: "Python API"
-description: "Use Trafilatura's Python API to extract main text, comments, metadata, and structured data from HTML. Covers extract(), bare_extraction(), and all key options."
+description: "Use Trafilatura's Python API to extract text, comments, and metadata from HTML. Covers extract(), bare_extraction(), extract_with_metadata(), and all key options."
 ---
 
 Trafilatura's Python API lets you extract the main text, comments, and metadata from HTML documents with a single function call. All core functions accept raw HTML strings, LXML element trees, or response objects, and return clean text (or structured data) in your chosen format.
@@ -10,7 +10,7 @@ Trafilatura's Python API lets you extract the main text, comments, and metadata 
 
 ```python
 # Core extraction functions
-from trafilatura import extract, bare_extraction, html2txt, baseline
+from trafilatura import extract, bare_extraction, extract_with_metadata, html2txt, baseline
 
 # Downloads
 from trafilatura import fetch_url, fetch_response
@@ -57,6 +57,10 @@ result = extract(downloaded, url=url)
 
 <ParamField body="url" type="str" default="None">
   URL of the page. Improves metadata extraction (e.g. date from URL) and converts relative links to absolute.
+</ParamField>
+
+<ParamField body="record_id" type="str" default="None">
+  Assign a custom ID string to the extracted document. Stored in the `id` field of the output metadata.
 </ParamField>
 
 <ParamField body="output_format" type="str" default="txt">
@@ -107,6 +111,10 @@ result = extract(downloaded, url=url)
   ISO 639-1 two-letter code (e.g. `"de"`). Discards documents not matching the target language. Requires `trafilatura[all]`.
 </ParamField>
 
+<ParamField body="tei_validation" type="bool" default="False">
+  Validate the XML-TEI output against the TEI standard. Only takes effect when `output_format="xmltei"`.
+</ParamField>
+
 <ParamField body="deduplicate" type="bool" default="False">
   Remove duplicate segments and documents.
 </ParamField>
@@ -154,6 +162,28 @@ The `Document` object exposes these attributes:
 <Note>
 `bare_extraction()` also accepts `output_format="python"` (the default for this function). To get a formatted string output, pass any of the standard format strings such as `"json"` or `"xml"`.
 </Note>
+
+---
+
+### `extract_with_metadata()`
+
+Convenience wrapper around `extract()` that always returns a `Document` object (with `with_metadata` implicitly set to `True`) instead of a plain string. Useful when you need both the formatted text and the metadata in a single call.
+
+```python
+from trafilatura import extract_with_metadata, fetch_url
+
+downloaded = fetch_url("https://www.example.org/article")
+
+# returns a Document object with text attribute containing formatted output
+doc = extract_with_metadata(downloaded, output_format="txt")
+
+if doc is not None:
+    print(doc.title)
+    print(doc.author)
+    print(doc.text)   # formatted text in the chosen output_format
+```
+
+`extract_with_metadata()` accepts the same parameters as `extract()` (except `with_metadata` and `only_with_metadata`, which are fixed). The returned `Document` object's `.text` attribute holds the formatted string output.
 
 ---
 

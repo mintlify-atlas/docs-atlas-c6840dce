@@ -16,11 +16,17 @@ Trafilatura's tutorials cover practical scenarios from discovering and filtering
   <Card title="Content Discovery & URL Management" icon="magnifying-glass" href="#tutorial-1-gathering-a-custom-web-corpus">
     Learn how to discover content using sitemaps, RSS/Atom feeds, and web crawling. Filter and manage URL lists with courlan before bulk downloading.
   </Card>
-  <Card title="Building a Text Corpus" icon="layer-group" href="#tutorial-2-from-links-to-a-text-corpus">
-    Process a list of URLs to extract clean text or XML files at scale. Covers download, extraction, backup strategies, and output formats.
-  </Card>
-  <Card title="Word Frequency Lists & Text Analysis" icon="chart-bar" href="#tutorial-3-word-frequency-lists-and-text-analysis">
+  <Card title="Word Frequency Lists & Text Analysis" icon="chart-bar" href="#tutorial-2-word-frequency-lists-and-text-analysis">
     Go from a list of URLs to a ranked frequency list. Tokenize with SoMaJo, filter stopwords, and compute n-gram statistics using command-line tools.
+  </Card>
+  <Card title="TEI XML Validation" icon="file-code" href="#tutorial-3-tei-xml-validation">
+    Produce and validate TEI-compliant XML files. Use Trafilatura to extract content in the TEI standard and check documents against the TEI schema.
+  </Card>
+  <Card title="Vector Search & Text Embedding" icon="database" href="#tutorial-4-vector-search-and-text-embedding">
+    Use Trafilatura with a vector database (Epsilla) to perform text embedding and semantic search over crawled web content.
+  </Card>
+  <Card title="DWDS Corpus Replication" icon="book" href="#tutorial-5-dwds-corpus-replication">
+    Replicate DWDS web corpus data by exporting URLs from the DWDS portal and downloading them with Trafilatura (German-language tutorial).
   </Card>
 </CardGroup>
 
@@ -157,25 +163,7 @@ trafilatura --input-dir download/ --output-dir corpus/ --xmltei --no-comments
 
 ---
 
-## Tutorial 2: From links to a text corpus
-
-This tutorial shows how to collect a text corpus and process it using command-line tools. The workflow is identical to Tutorial 1 for the download phase; the focus here is on the extraction output and working with it afterwards.
-
-### Processing links
-
-```bash
-# Output as raw text files
-trafilatura -i list.txt -o txtfiles
-
-# Output as XML files
-trafilatura --xml -i list.txt -o xmlfiles
-```
-
-Only lines in the input file that begin with a valid URL are processed; any other text is silently ignored.
-
----
-
-## Tutorial 3: Word frequency lists and text analysis
+## Tutorial 2: Word frequency lists and text analysis
 
 This tutorial shows how to go from a list of URLs all the way to a ranked word frequency list and n-gram statistics.
 
@@ -263,7 +251,7 @@ somajo-tokenizer --xml xmlfiles/filename.xml | sed -e "s|</*.*>||g" -e "/^$/d"
 
 ---
 
-## Tutorial 4: TEI XML validation
+## Tutorial 3: TEI XML validation
 
 Trafilatura can produce and validate [TEI](https://tei-c.org/)-compliant XML files — an important standard for encoding cultural heritage and linguistic data.
 
@@ -299,6 +287,116 @@ validate_tei(mytree)
 <Note>
   For a detailed walkthrough, see the blog post: [Validating TEI-XML documents with Python](https://adrien.barbaresi.eu/blog/validating-tei-xml-python.html).
 </Note>
+
+---
+
+## Tutorial 4: Vector search and text embedding
+
+This tutorial shows how to use Trafilatura together with [Epsilla](https://www.epsilla.com/), an open-source vector database, to perform text embedding and semantic search over crawled web content. The same approach applies to alternative vector databases such as [Qdrant](https://github.com/qdrant/qdrant), [Redis](https://redis.io/docs/get-started/vector-database/), and [ChromaDB](https://docs.trychroma.com/).
+
+<Note>
+  A hands-on version of this tutorial is available as a [Colab Notebook](https://colab.research.google.com/drive/1eFHO0dHyPhEF9Sm_HXcMFmJZnvP9a-aX?usp=sharing).
+</Note>
+
+### Why perform text embedding with crawled data?
+
+Text embedding converts text into numerical vectors commonly used for:
+- **Search** — rank results by a query string
+- **Clustering** — group text strings by similarity
+- **Anomaly detection** — identify outliers
+
+### Setup
+
+Start an Epsilla server locally with Docker:
+
+```bash
+docker pull epsilla/vectordb
+docker run --pull=always -d -p 8888:8888 epsilla/vectordb
+```
+
+Install the required packages:
+
+```bash
+pip install -U pyepsilla langchain sentence_transformers
+```
+
+### Connect and create a table
+
+```python
+from pyepsilla import vectordb
+
+client = vectordb.Client(host='localhost', port='8888')
+client.load_db(db_name="TrafilaturaDB", db_path="/tmp/trafilatura_store")
+client.use_db(db_name="TrafilaturaDB")
+
+client.drop_table('Trafilatura')
+client.create_table(
+    table_name="Trafilatura",
+    table_fields=[
+        {"name": "ID", "dataType": "INT"},
+        {"name": "Doc", "dataType": "STRING"},
+        {"name": "Embedding", "dataType": "VECTOR_FLOAT", "dimensions": 384}
+    ]
+)
+```
+
+### Crawl pages and store embeddings
+
+```python
+from trafilatura import fetch_url, extract
+from langchain.embeddings import HuggingFaceBgeEmbeddings
+
+model_name = "BAAI/bge-small-en"
+hf = HuggingFaceBgeEmbeddings(
+    model_name=model_name,
+    model_kwargs={'device': 'cpu'},
+    encode_kwargs={'normalize_embeddings': False}
+)
+
+urls = [
+    'https://www.tensorflow.org/',
+    'https://pytorch.org/',
+    'https://react.dev/',
+]
+results = [extract(fetch_url(url)) for url in urls]
+
+embeddings = [hf.embed_query(result) for result in results]
+records = [
+    {"ID": idx, "Doc": results[idx], "Embedding": embeddings[idx]}
+    for idx in range(len(results))
+]
+client.insert(table_name="Trafilatura", records=records)
+```
+
+### Perform vector search
+
+```python
+query = "A modern frontend library"
+query_embedding = hf.embed_query(query)
+status_code, response = client.query(
+    table_name="Trafilatura",
+    query_field="Embedding",
+    query_vector=query_embedding,
+    limit=1
+)
+print(response)
+```
+
+---
+
+## Tutorial 5: DWDS corpus replication
+
+This tutorial (in German) explains how to replicate data from the [DWDS](https://www.dwds.de/) (Digitales Wörterbuch der deutschen Sprache) web corpus using Trafilatura. It covers exporting URL lists from the DWDS portal and downloading the corresponding pages for independent storage and analysis.
+
+<Note>
+  The full tutorial is available in German in the Trafilatura documentation: [tutorial-dwds](https://trafilatura.readthedocs.io/en/latest/tutorial-dwds.html).
+</Note>
+
+The general workflow is:
+
+1. Search the DWDS corpus portal and export URLs as a TSV file
+2. Extract the URL column from the export
+3. Use `trafilatura -i urls.txt -o corpus/` to download and extract the pages
 
 ---
 

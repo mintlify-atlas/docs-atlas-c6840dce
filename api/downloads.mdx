@@ -1,7 +1,7 @@
 ---
-title: "Downloads API: fetch_url(), fetch_response(), and load_html()"
+title: "Downloads API: fetch_url(), fetch_response(), load_html()"
 sidebarTitle: "Downloads"
-description: "Reference for Trafilatura's download functions: fetch_url() for simple string responses, fetch_response() for full Response objects, and load_html() for parsing."
+description: "Reference for Trafilatura's download functions: fetch_url(), fetch_response() for full HTTP Response objects, and load_html() for parsing raw HTML content."
 ---
 
 Trafilatura's download module handles all HTTP communication, including SSL negotiation, retries, proxy support, and decoding. It automatically selects between `urllib3` (default) and `pycurl` (when installed) for optimal performance. The three public functions — `fetch_url()`, `fetch_response()`, and `load_html()` — cover progressively more detailed levels of access, from a plain decoded string all the way to a parsed lxml tree.

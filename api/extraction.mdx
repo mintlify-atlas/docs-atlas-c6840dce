@@ -1,7 +1,7 @@
 ---
 title: "Extraction API: extract(), bare_extraction(), and More"
 sidebarTitle: "Extraction"
-description: "Complete reference for Trafilatura's extraction functions: extract(), bare_extraction(), extract_metadata(), html2txt(), baseline(), and extract_with_metadata()."
+description: "Complete reference for Trafilatura's extraction functions: extract(), bare_extraction(), extract_metadata(), html2txt(), and baseline()."
 ---
 
 Trafilatura's extraction module provides a suite of functions for pulling clean text and metadata from HTML documents. Whether you need a simple string result, a structured Python object, or just the raw text, these functions cover every use case — from quick one-liners to fully configured pipelines.
@@ -41,6 +41,7 @@ extract(
     date_extraction_params=None,
     with_metadata=False,
     only_with_metadata=False,
+    max_tree_size=None,
     url_blacklist=None,
     author_blacklist=None,
     settingsfile=None,
@@ -133,6 +134,10 @@ extract(
 
 <ParamField path="only_with_metadata" type="bool" default="False">
   Return `None` and discard documents that are missing any of the three essential metadata fields: `date`, `title`, or `url`.
+</ParamField>
+
+<ParamField path="max_tree_size" type="int" default="None">
+  **Deprecated.** Raises a `ValueError` when set. Configure tree size limits via the settings file instead.
 </ParamField>
 
 <ParamField path="url_blacklist" type="set[str]" default="None">
@@ -240,6 +245,7 @@ bare_extraction(
     date_extraction_params=None,
     with_metadata=False,
     only_with_metadata=False,
+    max_tree_size=None,
     url_blacklist=None,
     author_blacklist=None,
     as_dict=False,
@@ -317,6 +323,10 @@ bare_extraction(
 
 <ParamField path="only_with_metadata" type="bool" default="False">
   Return `None` when `date`, `title`, or `url` are missing.
+</ParamField>
+
+<ParamField path="max_tree_size" type="int" default="None">
+  **Deprecated.** Raises a `ValueError` when set. Configure tree size limits via the settings file instead.
 </ParamField>
 
 <ParamField path="url_blacklist" type="set[str]" default="None">
@@ -409,7 +419,7 @@ doc = bare_extraction(
 
 ## `extract_with_metadata()`
 
-A convenience wrapper around `bare_extraction()` that always extracts metadata (`with_metadata=True`) and returns a `Document` object. Equivalent to calling `bare_extraction(..., with_metadata=True)`.
+A convenience wrapper around `extract()` that always extracts metadata and returns a `Document` object instead of a plain string. Equivalent to calling `extract()` with `with_metadata=True` but returning the full `Document` rather than `document.text`.
 
 ```python
 from trafilatura import extract_with_metadata, fetch_url

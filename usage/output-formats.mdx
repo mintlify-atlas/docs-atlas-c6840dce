@@ -442,7 +442,7 @@ Returns a fully conformant TEI-XML document. Follows the guidelines of the [Text
 
 ### TEI Validation
 
-Validate the output against the TEI standard using `--validate-tei` on the CLI or `tei_validation=True` in Python (via the `xml.validate_tei()` function).
+Validate the output against the TEI standard using `--validate-tei` on the CLI or `tei_validation=True` in the `extract()` call. You can also call `trafilatura.xml.validate_tei()` directly on a parsed XML tree.
 
 <Tabs>
   <Tab title="Python">

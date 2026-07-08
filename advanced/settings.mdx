@@ -171,12 +171,12 @@ from trafilatura.settings import Extractor
 options = Extractor(
     output_format="json",
     with_metadata=True,
-    include_comments=False,
-    include_tables=True,
-    include_images=False,
-    include_links=False,
-    deduplicate=True,
-    favor_precision=True,
+    comments=False,
+    tables=True,
+    images=False,
+    links=False,
+    dedup=True,
+    precision=True,
 )
 
 result = extract(html_content, options=options)
@@ -258,8 +258,8 @@ from trafilatura.settings import Extractor
 options = Extractor(
     output_format="xml",
     with_metadata=True,
-    include_tables=False,
-    deduplicate=True,
+    tables=False,
+    dedup=True,
     lang="en",
 )
 

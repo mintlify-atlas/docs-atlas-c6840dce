@@ -61,7 +61,7 @@ result = extract(my_html, config=my_config)
 These are simpler, faster functions that do not attempt to filter main content — they return all extractable text:
 
 ```python
-from trafilatura.core import baseline, html2txt
+from trafilatura import baseline, html2txt
 
 # baseline: extracts text from paragraph, code, and quote elements
 result = baseline(downloaded)
@@ -187,24 +187,9 @@ if downloaded is None:
 
 Trafilatura processes raw HTML and does not execute JavaScript. If a page relies on JavaScript to render its main content, the raw HTML will not contain the text you expect.
 
-The solution is to use a headless browser to render the page first, then pass the rendered HTML to Trafilatura:
+The solution is to use a headless browser to render the page first, then pass the rendered HTML to Trafilatura. Browser automation libraries like [Playwright](https://playwright.dev/) can handle this. See the [list of headless browsers](https://github.com/dhamaniasad/HeadlessBrowsers) for available alternatives.
 
-```python
-# Example with Playwright (install with: pip install playwright)
-from playwright.sync_api import sync_playwright
-from trafilatura import extract
-
-with sync_playwright() as p:
-    browser = p.chromium.launch()
-    page = browser.new_page()
-    page.goto("https://example.org/js-heavy-page")
-    html = page.content()
-    browser.close()
-
-result = extract(html)
-```
-
-See the [list of headless browsers](https://github.com/dhamaniasad/HeadlessBrowsers) for available alternatives.
+For more refined masking and automation methods, see the [nodriver](https://github.com/ultrafunkamsterdam/nodriver) and [browserforge](https://github.com/daijro/browserforge) packages.
 
 ### Bypassing paywalls
 

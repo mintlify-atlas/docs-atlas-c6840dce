@@ -1,7 +1,7 @@
 ---
-title: "Extractor Class and use_config(): Trafilatura Configuration API"
+title: "Extractor & use_config(): Trafilatura Settings API"
 sidebarTitle: "Settings API"
-description: "Reference for Trafilatura's Extractor class and use_config() function. Configure extraction options programmatically as an alternative to function parameters."
+description: "Reference for Trafilatura's Extractor class and use_config(). Configure extraction options programmatically instead of passing keyword arguments."
 ---
 
 The `Extractor` class is the single source of truth for all extraction options in Trafilatura. Rather than passing a long list of keyword arguments to `extract()` on every call, you construct one `Extractor` object with your desired settings, and then reuse it across as many calls as you like. This makes batch-processing pipelines cleaner, allows settings to be serialised and logged, and gives you a named, inspectable object to pass through your own code.
@@ -295,7 +295,7 @@ The full set of keys and their built-in values lives in `trafilatura/settings.cf
 
 ## SUPPORTED_FORMATS
 
-`SUPPORTED_FORMATS` is the `frozenset` of output format strings accepted by
+`SUPPORTED_FORMATS` is the `set` of output format strings accepted by
 `Extractor` (and therefore by `extract()`). The CLI accepts a subset of these
 (`SUPPORTED_FMT_CLI`) that excludes `"python"`, which is only meaningful for
 `bare_extraction()`.

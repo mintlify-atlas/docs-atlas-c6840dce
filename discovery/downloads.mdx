@@ -1,7 +1,7 @@
 ---
 title: "Downloading Web Pages with Trafilatura"
 sidebarTitle: "Downloads"
-description: "Fetch web pages with Trafilatura using fetch_url() and fetch_response(). Covers single downloads, parallel processing, Response objects, and politeness rules."
+description: "Fetch web pages with Trafilatura using fetch_url() and fetch_response(). Covers single downloads, parallel processing, Response objects, and politeness."
 ---
 
 Trafilatura provides robust HTTP downloading functionality through the `trafilatura.downloads` module. Whether you need a single decoded HTML string or a full response object with headers, the library handles connection pooling, retries, SSL, and domain-aware throttling automatically.
@@ -162,7 +162,6 @@ The `robots.txt` file at the root of a website describes which parts may be craw
 
 ```python
 import urllib.robotparser
-from trafilatura import get_crawl_delay
 
 base_url = "https://www.example.org"
 
@@ -174,10 +173,11 @@ rules.read()
 allowed = rules.can_fetch("*", "https://www.example.org/page1234.html")
 print(allowed)  # True or False
 
-# retrieve the crawl delay specified in robots.txt
-delay = get_crawl_delay(rules)
+# retrieve the crawl delay specified in robots.txt (None if not set)
+delay = rules.crawl_delay("*")
 # provide a safe fallback if no rule is set
-delay = get_crawl_delay(rules, default=30)
+if delay is None:
+    delay = 30
 ```
 
 ### Spacing Requests

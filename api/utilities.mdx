@@ -1,7 +1,7 @@
 ---
-title: "Utility Functions: sanitize(), trim(), decode_file(), validate_tei()"
+title: "Trafilatura Utilities: sanitize, trim, decode_file API"
 sidebarTitle: "Utilities"
-description: "Reference for Trafilatura's utility functions: text sanitization, HTML decoding, cache management, TEI validation, and readability checking."
+description: "Reference for Trafilatura utility functions: sanitize, trim, decode_file, xmltotxt, validate_tei, reset_caches, and content_fingerprint."
 ---
 
 Trafilatura exposes a set of utility functions used internally during extraction that are also useful when you need fine-grained control over text processing, validation, caching, or deduplication. This page documents the public-facing helpers spread across `trafilatura.utils`, `trafilatura.xml`, `trafilatura.readability_lxml`, `trafilatura.meta`, and `trafilatura.deduplication`.
@@ -259,17 +259,17 @@ if is_probably_readerable(html):
 
 ### Parameters
 
-<ParamField path="html" type="str | lxml.html.HtmlElement">
-  The HTML document to evaluate. Accepts either a raw HTML string or an already-
-  parsed `lxml.html.HtmlElement`. Passed through `trafilatura.utils.load_html()`
-  internally.
+<ParamField path="html" type="lxml.html.HtmlElement">
+  The HTML document to evaluate. The formal type annotation is `HtmlElement`; in
+  practice the argument is passed through `trafilatura.utils.load_html()`
+  internally, so raw HTML strings and `bytes` objects are also accepted.
 </ParamField>
 
 <ParamField path="options" type="dict[str, Any] | None" default="None">
   Optional dictionary to override internal thresholds:
 
   - `min_content_length` (`int`, default `140`): minimum text length for a node to contribute to the score.
-  - `min_score` (`float`, default `20.0`): cumulative score threshold above which the page is considered readerable.
+  - `min_score` (`int`, default `20`): cumulative score threshold above which the page is considered readerable.
   - `visibility_checker` (callable, default `is_node_visible`): a function `(HtmlElement) -> bool` used to skip hidden nodes.
 </ParamField>
 
